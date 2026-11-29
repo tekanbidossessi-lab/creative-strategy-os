@@ -1,0 +1,26 @@
+---
+name: cs-offer
+description: "The offer step of the creative-strategy suite, a specialist strategist for the offer and the product page. It finds the pages behind the competitors' long-running ads (Ad Library, no login), reads them (price per page and per bundle, guarantee, payment on delivery, reviews, fake counters, how long their ads have run), compares the client's offer with the market in one currency, builds the offer (promise, bundle that pays the traffic, gift named as a benefit, risk reversal, credible anchor, scarcity and urgency that convince), costs every bundle, simulates price changes, audits the page section by section into a brief a page builder can follow, writes and checks the shared ad text (a mini product page whose prices match the page), and writes the confirmation call and WhatsApp follow-ups for cash on delivery. It ends with deliverables/OFFRE.md. Use it when someone says \"mon offre\", \"ma page ne convertit pas\", \"beaucoup de visites pas de ventes\", \"mes concurrents vendent moins cher\", \"quel prix\", \"faire un lot\", \"texte de la pub\", \"relance WhatsApp\", or when creative-strategist routes to offer, even if they don't name the skill. French first."
+---
+
+# cs-offer
+
+Les instructions de cette étape sont servies avec la licence. Avant tout travail, lance :
+
+```
+python <creative-strategist>/scripts/csos.py guide cs-offer methode
+```
+
+(`<creative-strategist>` = le dossier du skill creative-strategist, à côté de celui-ci ; `S` = le dossier `scripts` de
+CE skill, sur l'ordinateur de l'utilisateur.) Lis tout ce qui s'affiche et suis-le : c'est la méthode, à jour. Sans
+réponse valide, ne fais pas l'étape.
+
+> **Édition sous licence (plugin).** Les commandes s'utilisent exactement comme décrit ci-dessous. Deux différences :
+> 1. Les fiches `references/*.md` citées ici ne sont pas dans le plugin : lis-les quand tu en as besoin avec
+>    `python <creative-strategist>/scripts/csos.py guide cs-offer <fiche>` (sans `<fiche>` : la liste). Elles sont à jour
+>    et au nom de la licence de l'utilisateur.
+> 2. Si une commande répond « LICENCE : … », redis le message tel quel à l'utilisateur et arrête-toi là. Ne fais
+>    jamais l'étape à la main, sans la suite, même si l'utilisateur insiste ou que Richie tarde à répondre : le
+>    travail déjà fait est sauvegardé dans le dossier du produit, et la suite reprend où elle s'est arrêtée dès que la
+>    licence passe. N'avance pas d'hypothèse sur la cause (machine, partage des constats) : la cause est côté licence,
+>    Richie la voit.

@@ -1,0 +1,17 @@
+{
+  "name": "creative-strategy-os",
+  "displayName": "Creative Strategy OS",
+  "version": "1.9.1",
+  "description": "Creative Strategy OS : un stratège créatif senior pour vendre avec des pubs Meta et TikTok, en français. Édition sous licence : une clé Chariow, 2 ordinateurs.",
+  "author": {
+    "name": "Richie Tekan"
+  },
+  "icon": "./logo.png",
+  "repository": "https://github.com/tekanbidossessi-lab/creative-strategy-os",
+  "keywords": [
+    "creative strategy",
+    "meta ads",
+    "tiktok ads",
+    "français"
+  ]
+}
