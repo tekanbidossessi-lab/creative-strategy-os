@@ -1,5 +1,9 @@
 # Journal des versions — Creative Strategy OS
 
+## 1.9.2 — 2026-11-29
+
+- 1.9.2 « Ce que 31 tunnels ont appris » : une pub arrêtée trouvée dans le navigateur compte ses jours jusqu'à sa date de fin, plus jusqu'à aujourd'hui (import de la recherche et pages des concurrents) ; les pages des concurrents sont classées par la vraie durée et les pubs encore actives ; bouton bleu TÉLÉCHARGER à côté de COPIER quand le navigateur refuse le presse-papiers (research.py paste --latest, offer.py page-paste --latest) ; recherche d'un annonceur par son nom ou son domaine d'abord ; lire une pub entière par sa propre page (?id=) ; les vidéos sans voix ont leurs planches de texte à l'écran (une image par seconde, l'heure dessus) et la recherche ne se clôt pas avant que le texte soit recopié ; une même vidéo sous deux codes n'est transcrite qu'une fois ; offer.py capture enregistre une page entière avant qu'elle disparaisse (PDF, captures ordinateur et téléphone, page, texte, liens, médias) ; offer.py calendar : les lives des concurrents autour du tien, dans OFFRE.md ; la pub qui promet une masterclass gratuite et la page qui vend sont relevées (concurrents et texte du client) ; comptes publicitaires fermés relevés ; nouvelles fiches : les tunnels d'événement (5 tunnels, la page d'inscription en 15 blocs, faire venir jusqu'au dernier soir) et les pubs d'événement qui durent
+
 ## 1.9.1 — 2026-11-29
 
 - Rapports d'amélioration : le choix se fait dans la boîte de questions (un clic), une fois par ordinateur ; les acheteurs 1.9.0 qui n'avaient pas répondu la voient une fois.

@@ -27,5 +27,15 @@ await (async (NAME) => {
   b.style.cssText = 'position:fixed;top:0;left:0;width:240px;height:90px;z-index:2147483647;background:#0a0;color:#fff;font-size:20px';
   b.onclick = () => { const t = document.createElement('textarea'); t.value = window.__pg; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); b.textContent = ok ? 'OK' : 'ECHEC'; };
   document.body.appendChild(b);
-  return NAME + ' : ' + window.__pg.length + ' caractères prêts · clique sur SAUVERPAGE (vrai clic), puis offer.py page-paste <dossier>';
+  // 1.9.2: the clipboard refused → the page downloads as a file (a real click), offer.py page-paste <dossier> --latest
+  let d = document.getElementById('__pgdl');
+  if (!d) { d = document.createElement('button'); d.id = '__pgdl';
+    Object.assign(d.style, { position: 'fixed', top: '150px', right: '24px', zIndex: 2147483647, padding: '10px 20px',
+      background: '#1F5FBF', color: '#fff', font: 'bold 15px sans-serif', border: '0', borderRadius: '10px', cursor: 'pointer' });
+    document.body.appendChild(d); }
+  d.textContent = 'TÉLÉCHARGER';
+  d.onclick = () => { const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([window.__pg], { type: 'text/markdown' }));
+    a.download = 'cs-page-' + NAME + '.md'; document.body.appendChild(a); a.click(); a.remove(); d.textContent = 'OK'; };
+  return NAME + ' : ' + window.__pg.length + ' caractères prêts · clique sur SAUVERPAGE (vrai clic), puis offer.py page-paste <dossier> (refusé : TÉLÉCHARGER puis offer.py page-paste <dossier> --latest)';
 })('NAME');

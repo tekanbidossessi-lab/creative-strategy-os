@@ -30,7 +30,24 @@ await (async () => {
         t.select(); document.execCommand('copy'); t.remove(); }
       b.textContent = 'COPIÉ ✓ — research.py paste';
     };
-    return Object.assign({ copy: 'clique sur le bouton vert COPIER (vrai clic), puis research.py paste <dossier>' }, summary);
+    // 1.9.2 (29/11/2026): after a few copies the built-in browser refuses the clipboard. The same capture then
+    // downloads as a file (blue button, a real click): research.py paste <dossier> --latest
+    let dl = document.getElementById('cs-dl');
+    if (!dl) {
+      dl = document.createElement('button'); dl.id = 'cs-dl';
+      Object.assign(dl.style, { position: 'fixed', top: '150px', right: '24px', zIndex: 2147483647, padding: '10px 20px',
+        background: '#1F5FBF', color: '#fff', font: 'bold 15px sans-serif', border: '0', borderRadius: '10px', cursor: 'pointer' });
+      document.body.appendChild(dl);
+    }
+    dl.textContent = 'TÉLÉCHARGER';
+    dl.onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([window.__csPayload], { type: 'application/json' }));
+      a.download = 'cs-capture-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      dl.textContent = 'TÉLÉCHARGÉ ✓ — research.py paste --latest';
+    };
+    return Object.assign({ copy: 'clique sur le bouton vert COPIER (vrai clic), puis research.py paste <dossier> (si le navigateur refuse : bouton bleu TÉLÉCHARGER, puis research.py paste <dossier> --latest)' }, summary);
   };
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -77,26 +94,40 @@ await (async () => {
     const video = c.querySelector('video');
     const img = [...c.querySelectorAll('img')].filter(i => i.naturalWidth > 250)
       .sort((a, b) => b.naturalWidth * b.naturalHeight - a.naturalWidth * a.naturalHeight)[0];
-    cards.push({ id, start: toDate(startTxt), start_text: startTxt, versions: versions ? +versions : null,
+    // 1.9.2 (29/11/2026): a stopped ad shows « 22 sept 2026 - 26 sept 2026 »: its real run ends there, not today
+    const span = c.innerText.match(/\n([^\n]{6,20}\d{4})\s+-\s+([^\n]{6,20}\d{4})\n/);
+    const active = !/\n(Inactive|Inactif)\n/.test('\n' + c.innerText + '\n');
+    const disabled = /compte ou une Page que nous avons d[ée]sactiv|account or Page that we (have )?disabled/i.test(c.innerText);
+    cards.push({ id, start: toDate(startTxt) || (span && toDate(span[1])), end: span ? toDate(span[2]) : null, active, disabled,
+      start_text: startTxt, versions: versions ? +versions : null,
       links, whatsapp, advertiser: sp > 0 ? lines[sp - 1].slice(0, 80) : '', text: body.slice(0, 2000),
       format: video ? 'video' : (img ? 'image' : ''), video_src: video && video.src && !video.src.startsWith('blob:') ? video.src : null,
       image: !video && img ? img.src : null });
   }
+  // 1.9.2: a page's « days » is the longest real run of one of its ads (start to end, or to today while it runs),
+  // never « first ad to today »: a page whose ads stopped months ago no longer passes for one that still pays
+  const today = new Date().toISOString().slice(0, 10);
+  const run = c => c.start ? Math.round((new Date((!c.active && c.end) || today) - new Date(c.start)) / 864e5) : null;
   const pages = {};
   for (const c of cards) for (const l of c.links) {
-    const p = pages[l] || (pages[l] = { url: l, ads: [], first_start: null });
+    const p = pages[l] || (pages[l] = { url: l, ads: [], first_start: null, days: null, n_active: 0, last_seen: null });
     p.ads.push(c.id);
     if (c.start && (!p.first_start || c.start < p.first_start)) p.first_start = c.start;
+    const d = run(c);
+    if (d !== null && (p.days === null || d > p.days)) p.days = d;
+    if (c.active) { p.n_active++; p.last_seen = today; }
+    else if (c.end && (!p.last_seen || c.end > p.last_seen)) p.last_seen = c.end;
   }
-  const today = new Date().toISOString().slice(0, 10);
-  const ranked = Object.values(pages).map(p => ({ ...p, n_ads: p.ads.length,
-    days: p.first_start ? Math.round((new Date(today) - new Date(p.first_start)) / 864e5) : null }))
-    .sort((a, b) => (b.days || 0) - (a.days || 0) || b.n_ads - a.n_ads);
+  const ranked = Object.values(pages).map(p => ({ ...p, n_ads: p.ads.length }))
+    .sort((a, b) => (b.n_active > 0) - (a.n_active > 0) || (b.days || 0) - (a.days || 0) || b.n_ads - a.n_ads);
+  const closed = cards.filter(c => c.disabled).length;
   const count = {};
   for (const c of cards) if (c.advertiser) count[c.advertiser] = (count[c.advertiser] || 0) + 1;
   const advertiser = Object.entries(count).sort((a, b) => b[1] - a[1]).map(e => e[0])[0] || '';
   const note = shown && +shown > cards.length ? `Meta annonce ${shown} résultats, ${cards.length} lus : relance après avoir fait défiler, ou filtre par pays` : '';
   return csCopy({ probe: 'adlib', url: location.href, read_at: new Date().toISOString(), advertiser,
-    n_cards: cards.length, results_shown: shown ? +shown : null, note, landing_pages: ranked, cards },
-    { cartes: cards.length, annonceur: advertiser, pages: ranked.slice(0, 5).map(p => `${p.url} · ${p.n_ads} pubs · ${p.days ?? '?'} j`), note });
+    n_cards: cards.length, results_shown: shown ? +shown : null, note, account_disabled: closed, landing_pages: ranked, cards },
+    { cartes: cards.length, annonceur: advertiser, note,
+      pages: ranked.slice(0, 5).map(p => `${p.url} · ${p.n_ads} pubs (${p.n_active} actives) · plus longue ${p.days ?? '?'} j`),
+      compte_ferme: closed ? `${closed} pub(s) d'un compte fermé par Meta` : '' });
 })();

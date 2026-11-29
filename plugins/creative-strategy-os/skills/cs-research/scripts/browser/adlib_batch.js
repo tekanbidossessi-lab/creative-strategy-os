@@ -47,7 +47,24 @@ await (async () => {
           t.select(); document.execCommand('copy'); t.remove(); }
         b.textContent = 'COPIÉ ✓ — research.py paste';
       };
-      return { copy: 'clique sur le bouton vert COPIER (vrai clic), puis research.py paste <dossier>, puis (\'clear\')',
+      // 1.9.2 (29/11/2026): after a few copies the built-in browser refuses the clipboard. The same capture then
+      // downloads as a file (blue button, a real click): research.py paste <dossier> --latest
+      let dl = document.getElementById('cs-dl');
+      if (!dl) {
+        dl = document.createElement('button'); dl.id = 'cs-dl';
+        Object.assign(dl.style, { position: 'fixed', top: '150px', right: '24px', zIndex: 2147483647, padding: '10px 20px',
+          background: '#1F5FBF', color: '#fff', font: 'bold 15px sans-serif', border: '0', borderRadius: '10px', cursor: 'pointer' });
+        document.body.appendChild(dl);
+      }
+      dl.textContent = 'TÉLÉCHARGER';
+      dl.onclick = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([window.__csPayload], { type: 'application/json' }));
+        a.download = 'cs-capture-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        dl.textContent = 'TÉLÉCHARGÉ ✓ — research.py paste --latest';
+      };
+      return { copy: 'clique sur le bouton vert COPIER (vrai clic), puis research.py paste <dossier> (refusé : bouton bleu TÉLÉCHARGER puis research.py paste <dossier> --latest), puis (\'clear\')',
         recherches: caps.length, pubs: caps.reduce((n, x) => n + x.cards.length, 0) };
     }
     // read the page: the same reading as adlib_links.js, one capture per search URL
@@ -103,6 +120,7 @@ await (async () => {
         .sort((a, b) => b.naturalWidth * b.naturalHeight - a.naturalWidth * a.naturalHeight)[0];
       cards.push({ id, start: toDate(startTxt) || (span && toDate(span[1])), end: span ? toDate(span[2]) : null,
         active: !/\n(Inactive|Inactif)\n/.test('\n' + c.innerText + '\n'), page, versions: versions ? +versions : null, links,
+        disabled: /compte ou une Page que nous avons d[ée]sactiv|account or Page that we (have )?disabled/i.test(c.innerText),
         advertiser: sp > 0 ? lines[sp - 1].slice(0, 80) : '', text: Array.from(body).slice(0, 1500).join(''),
         format: video ? 'video' : (img ? 'image' : ''),
         video_src: video && video.src && !video.src.startsWith('blob:') ? video.src : null,

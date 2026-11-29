@@ -31,7 +31,24 @@ await (async () => {
         t.select(); document.execCommand('copy'); t.remove(); }
       b.textContent = 'COPIÉ ✓ — research.py paste';
     };
-    return Object.assign({ copy: 'clique sur le bouton vert COPIER (vrai clic), puis research.py paste <dossier>' }, summary);
+    // 1.9.2 (29/11/2026): after a few copies the built-in browser refuses the clipboard. The same capture then
+    // downloads as a file (blue button, a real click): research.py paste <dossier> --latest
+    let dl = document.getElementById('cs-dl');
+    if (!dl) {
+      dl = document.createElement('button'); dl.id = 'cs-dl';
+      Object.assign(dl.style, { position: 'fixed', top: '150px', right: '24px', zIndex: 2147483647, padding: '10px 20px',
+        background: '#1F5FBF', color: '#fff', font: 'bold 15px sans-serif', border: '0', borderRadius: '10px', cursor: 'pointer' });
+      document.body.appendChild(dl);
+    }
+    dl.textContent = 'TÉLÉCHARGER';
+    dl.onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([window.__csPayload], { type: 'application/json' }));
+      a.download = 'cs-capture-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      dl.textContent = 'TÉLÉCHARGÉ ✓ — research.py paste --latest';
+    };
+    return Object.assign({ copy: 'clique sur le bouton vert COPIER (vrai clic), puis research.py paste <dossier> (si le navigateur refuse : bouton bleu TÉLÉCHARGER, puis research.py paste <dossier> --latest)' }, summary);
   };
 
   const q = new URLSearchParams(location.search).get('q') || '';
