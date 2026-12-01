@@ -15,6 +15,14 @@ python <creative-strategist>/scripts/csos.py guide cs-intake methode
 CE skill, sur l'ordinateur de l'utilisateur.) Lis tout ce qui s'affiche et suis-le : c'est la méthode, à jour. Sans
 réponse valide, ne fais pas l'étape.
 
+**Python d'abord (1.9.3).** Tout passe par Python, la clé aussi. Si `python --version` ne répond pas (« introuvable »,
+« not recognized », ou la boutique Microsoft qui s'ouvre), installe-le AVANT de demander la clé, sans renvoyer
+l'utilisateur ailleurs : sous Windows, `powershell -ExecutionPolicy Bypass -File "<creative-strategist>/scripts/setup/setup_windows.ps1"` ;
+sur Mac, `bash "<creative-strategist>/scripts/setup/setup_mac.sh"`. Dis-lui en une ligne que ça prend quelques
+minutes et de cliquer sur « Autoriser » si Windows le demande. Ensuite, si `python` ne répond toujours pas, utilise
+`py -3.11` à la place de `python` (Windows) ou `python3` (Mac) pour toutes les commandes ; si rien ne répond, dis-lui
+de fermer complètement l'application Claude, de la rouvrir, puis d'écrire « on continue ».
+
 > **Édition sous licence (plugin).** Les commandes s'utilisent exactement comme décrit ci-dessous. Deux différences :
 > 1. Les fiches `references/*.md` citées ici ne sont pas dans le plugin : lis-les quand tu en as besoin avec
 >    `python <creative-strategist>/scripts/csos.py guide cs-intake <fiche>` (sans `<fiche>` : la liste). Elles sont à jour
